@@ -1,0 +1,5 @@
+flask
+numpy
+pillow
+cryptography
+gunicorn; sys_platform != "win32"
