@@ -34,7 +34,10 @@ def run():
 @app.post('/api/image')
 def image():
     try:
-        im = Image.open(request.files['file']).convert('RGB')
+        im = Image.open(request.files['file'])
+        if request.form['mode'] == 'dec' and im.format == 'JPEG':
+            raise ValueError('Image JPEG : la compression détruit le chiffrement. Utilisez le PNG téléchargé.')
+        im = im.convert('RGB')
         im.thumbnail((600, 600))
         a = np.array(im)
         f = request.form
