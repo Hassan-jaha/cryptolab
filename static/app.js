@@ -76,9 +76,10 @@ NOTES.aes=NOTES.des;
 async function sboxes(id){const j=await(await fetch('/api/tables')).json();
  $('main').insertAdjacentHTML('beforeend',id=='desx'?j.des.map((b,i)=>T('S-box S'+(i+1),b)).join(''):T('S-Box AES (ligne et colonne : chiffres hexadécimaux)',j.aes))}
 function textLab(a){
+ let last=null;
  const run=async decrypt=>{$('out').value='';$('trace').innerHTML='';const keys=Object.fromEntries(a[5].map(f=>[f[0],$('k_'+f[0]).value]));
-  const j=await api('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({algo:a[1],text:$('in').value,keys,decrypt})});
-  if(j){$('out').value=j.out;$('trace').innerHTML=table(j.rows)}};
+  const j=await api('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({algo:a[1],text:decrypt&&last&&last.inp==$('in').value?last.out:$('in').value,keys,decrypt})});
+  if(j){if(!decrypt)last={inp:$('in').value,out:j.out};$('out').value=j.out;$('trace').innerHTML=table(j.rows)}};
  $('enc').onclick=()=>run(false);if($('dec'))$('dec').onclick=()=>run(true);
  $('use').onclick=()=>{if($('out').value)$('in').value=$('out').value};
 }
