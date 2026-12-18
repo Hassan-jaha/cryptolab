@@ -57,7 +57,7 @@ function show(a){
  const ex=(f,s)=>`<p class="f">${f}</p><ol>${s.map(x=>'<li>'+x+'</li>').join('')}</ol>`;
  const inputs=fields.map(f=>`<label>${f[1]}<input id="k_${f[0]}" value="${f[2]}"></label>`).join('');
  $('main').innerHTML=`<h1>${name}</h1><p>${desc}</p><div class="two">${card(tool?'Principe':hash?'Hachage':'Chiffrement',ex(fe,se))}${(a[11]=='calc'?'':card(hash?'Intégrité':'Déchiffrement',ex(fd,sd)))}</div>`+
- card('Atelier',(img?'<label>Image<input type="file" id="file" accept="image/*"></label>':'<label>Texte<textarea id="in" rows="4">'+(a[12]||'MASTERSIE')+'</textarea></label>')+inputs+
+ card('Atelier',(img?'<label>Image (pour déchiffrer, utilisez le PNG téléchargé, jamais un JPG ou une capture d’écran)<input type="file" id="file" accept="image/*"></label>':'<label>Texte<textarea id="in" rows="4">'+(a[12]||'MASTERSIE')+'</textarea></label>')+inputs+
  `<button id="enc">${hash?'Calculer':'Chiffrer'}</button>${hash?'':'<button id="dec">Déchiffrer</button>'}<button id="use" class="alt">Reprendre le résultat en entrée</button>${img?'<button id="dl" class="alt">Télécharger PNG</button>':''}<p id="msg" class="err"></p>`+
  (img?'<div class="two">'+['Entrée','Résultat'].map((t,i)=>`<div><h2>${t}</h2><img class="pic" id="p${i}" alt=""><p id="s${i}"></p><canvas id="h${i}" width="256" height="100"></canvas></div>`).join('')+'</div>':'<label>Résultat<textarea id="out" rows="4" readonly></textarea></label><div class="wrap" id="trace"></div>'));
  if(NOTES[id])$('main').insertAdjacentHTML('beforeend',NOTES[id]());
@@ -84,12 +84,12 @@ function textLab(a){
 }
 function histo(c,h){const g=c.getContext('2d'),m=Math.max(...h);g.clearRect(0,0,256,100);g.fillStyle='#1676a8';h.forEach((v,i)=>g.fillRect(i,100,1,-v/m*100))}
 function imageLab(){
- let file,result;
- $('file').onchange=e=>{file=e.target.files[0];result=null;$('p0').src=URL.createObjectURL(file);$('p1').removeAttribute('src')};
+ let file,result,cipher=null;
+ $('file').onchange=e=>{file=e.target.files[0];result=null;cipher=null;$('p0').src=URL.createObjectURL(file);$('p1').removeAttribute('src')};
  const run=async mode=>{if(!file){$('msg').textContent='Choisissez une image.';return}
-  const f=new FormData();f.append('file',file);f.append('x',$('k_x').value);f.append('mu',$('k_mu').value);f.append('mode',mode);
+  const f=new FormData();const src=mode=='dec'&&cipher?cipher:file;f.append('file',src);f.append('x',$('k_x').value);f.append('mu',$('k_mu').value);f.append('mode',mode);
   $('msg').textContent='Calcul en cours';const j=await api('/api/image',{method:'POST',body:f});if(!j)return;
-  result=j.image;$('p1').src=result;[j.avant,j.apres].forEach((s,i)=>{$('s'+i).textContent=`Entropie : ${s.entropie}. Corrélation horizontale : ${s.correlation}. Histogramme :`;$('s'+i).textContent+=` Verticale : ${s.vert}. Diagonale : ${s.diag}.`;histo($('h'+i),s.histo)});if(j.npcr!==undefined)$('s1').textContent+=` NPCR : ${j.npcr} %. UACI : ${j.uaci} % (premier pixel modifié).`};
+  result=j.image;$('p1').src=result;if(mode=='enc')cipher=new File([await(await fetch(result)).blob()],'chiffre.png');else $('p0').src=URL.createObjectURL(src);[j.avant,j.apres].forEach((s,i)=>{$('s'+i).textContent=`Entropie : ${s.entropie}. Corrélation horizontale : ${s.correlation}. Histogramme :`;$('s'+i).textContent+=` Verticale : ${s.vert}. Diagonale : ${s.diag}.`;histo($('h'+i),s.histo)});if(j.npcr!==undefined)$('s1').textContent+=` NPCR : ${j.npcr} %. UACI : ${j.uaci} % (premier pixel modifié).`};
  $('enc').onclick=()=>run('enc');$('dec').onclick=()=>run('dec');
  $('use').onclick=async()=>{if(!result)return;file=new File([await(await fetch(result)).blob()],'resultat.png');$('p0').src=result;$('p1').removeAttribute('src')};
  $('dl').onclick=()=>{if(!result)return;const l=document.createElement('a');l.href=result;l.download='resultat.png';l.click()};
