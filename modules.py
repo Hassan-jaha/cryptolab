@@ -97,6 +97,9 @@ def ecb(t, k, d):
 
 def maps(t, k, d):
     x, a = (float(v) for v in t.split()); name = k['carte'].strip().lower(); y = 0.0; out = []
+    dom = {'logistique': (0, 4), 'tente': (0, 2), 'pwlcm': (0, .5), 'sinus': (0, 1), 'chebyshev': (1, 8)}
+    if name != 'henon' and name != 'logistique2d' and not 0 < x < 1: raise ValueError('x₀ doit être dans ]0, 1[.')
+    if name in dom and not dom[name][0] < a <= dom[name][1]: raise ValueError(f'Paramètre hors domaine pour {name} : ]{dom[name][0]}, {dom[name][1]}].')
     if name == 'logistique2d':
         y = a
         u1, u2, u3, u4 = (float(v) for v in k['mu'].split())

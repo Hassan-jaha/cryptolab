@@ -1,4 +1,4 @@
-import base64, io
+import base64, io, time
 import numpy as np
 from PIL import Image
 from flask import Flask, jsonify, render_template, request
@@ -23,17 +23,21 @@ def tables():
 
 @app.post('/api/run')
 def run():
-    j = request.get_json()
+    j = request.get_json(); t0 = time.perf_counter()
     try:
         if not j.get('text'): raise ValueError('Entrez un texte.')
         out, rows = ALGOS[j['algo']](j['text'][:5000], j['keys'], j['decrypt'])
-        return jsonify(out=out, rows=rows[:200])
-    except (ValueError, KeyError) as e:
-        return jsonify(error=str(e)), 400
+        return jsonify(out=out, rows=rows[:200], ms=round((time.perf_counter() - t0) * 1000, 2))
+    except (ValueError, KeyError, TypeError, IndexError, ZeroDivisionError, OverflowError) as e:
+        m = str(e)
+        if isinstance(e, KeyError) or m.startswith(('could not', 'invalid literal', 'not enough', 'too many', 'math domain', 'cannot', 'unsupported')) or not isinstance(e, ValueError):
+            m = 'Valeurs invalides : vérifiez le format des données saisies.'
+        return jsonify(error=m), 400
 
 @app.post('/api/image')
 def image():
     try:
+        t0 = time.perf_counter()
         im = Image.open(request.files['file'])
         if request.form['mode'] == 'dec' and im.format == 'JPEG':
             raise ValueError('Image JPEG : la compression détruit le chiffrement. Utilisez le PNG téléchargé.')
@@ -50,7 +54,7 @@ def image():
                      'uaci': round(float(np.abs(r.astype(int) - r2).mean()/255*100), 4)}
         buf = io.BytesIO(); Image.fromarray(r).save(buf, 'PNG')
         return jsonify(image='data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode(),
-                       avant=stats(a), apres=stats(r), **extra)
+                       avant=stats(a), apres=stats(r), ms=round((time.perf_counter() - t0) * 1000), **extra)
     except (ValueError, KeyError, OSError) as e:
         return jsonify(error=str(e)), 400
 

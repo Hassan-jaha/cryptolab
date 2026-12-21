@@ -40,6 +40,10 @@ def vig(t, k, d):
         return f'({x} + ({s})) mod 26', (x + s) % 26
     return letters(t, f)
 
+def unpad(s, n):
+    k = len(s) - len(s.rstrip('X'))
+    return s[:len(s) - min(k, n - 1)]
+
 def trans(t, k, d):
     key = clean(k['cle']); need(key, 'Entrez une clé en lettres.')
     s, n = clean(t), len(key)
@@ -53,6 +57,7 @@ def trans(t, k, d):
             if d: r[src] = b[j]
             else: r[j] = b[src]
         out += ''.join(r); rows.append([b, ' '.join(str(x+1) for x in p), ''.join(r)])
+    if d: out = unpad(out, n)
     return out, rows
 
 def det(M):
@@ -77,6 +82,7 @@ def hill(t, k, d):
         x = [N(ch) for ch in s[i:i+n]]
         r = ''.join(L(sum(a*b for a, b in zip(row, x)) % 26) for row in M)
         out += r; rows.append([s[i:i+n], f'{M} × {x}', r])
+    if d: out = unpad(out, n)
     return out, rows
 
 def block(name, sizes):
@@ -140,12 +146,13 @@ def image_cipher(img, x, mu, d):
     P = np.argsort(V[:256], kind='stable').tolist()
     Pi = np.argsort(P).tolist()
     prev, out = V[0], []
-    for v, pix in zip(V, flat):
-        off = v * (v + 1) // 2 % 256        # décalage cumulé de la ligne v
-        if d:
-            out.append((Pi[pix] - off) % 256 ^ v ^ prev); prev = pix
-        else:
-            prev = P[((pix ^ v ^ prev) + off) % 256]; out.append(prev)
+    offs = [v * (v + 1) // 2 % 256 for v in V[:len(flat)]]
+    if d:
+        for v, o, pix in zip(V, offs, flat):
+            out.append((Pi[pix] - o) % 256 ^ v ^ prev); prev = pix
+    else:
+        for v, o, pix in zip(V, offs, flat):
+            prev = P[((pix ^ v ^ prev) + o) & 255]; out.append(prev)
     return np.array(out, np.uint8).reshape(img.shape)
 
 def stats(a):

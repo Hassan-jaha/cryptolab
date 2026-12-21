@@ -9,6 +9,9 @@ def block_in(s, n):
     if len(b) != n: raise ValueError(f'Entrez {n} caractères ou {2*n} chiffres hexadécimaux.')
     return b
 
+def printable(b):
+    return b.decode() if all(32 <= x < 127 for x in b) else b.hex().upper()
+
 # ---------- DES ----------
 IP = [s - 8*i for s in (58,60,62,64,57,59,61,63) for i in range(8)]
 FP = [IP.index(i)+1 for i in range(1, 65)]
@@ -44,8 +47,7 @@ def des(t, k, d):
         rows += [[f'Tour {i} : K{n}', sk], ['E(R)', e], ['E(R) ⊕ K', z], ['S-boxes', sb], ['P', f], [f'R{i}', R]]
     out = f'{int(perm(R+L, FP), 2):016X}'
     rows.append(['IP⁻¹(R16 L16)', out])
-    if d: rows.insert(1, ['Texte déchiffré (ASCII)', bytes.fromhex(out).decode('ascii', 'replace')])
-    return out, rows
+    return (printable(bytes.fromhex(out)) if d else out), rows
 
 # ---------- AES ----------
 def mul(a, b):
@@ -99,9 +101,7 @@ def aes(t, k, d):
             s = log('InvShiftRows', shift(s, -1)); s = log('InvSubBytes', [ISB[v] for v in s])
             s = log(f'AddRoundKey {r}', add(s, r))
             if r: s = log('InvMixColumns', mix(s, [14,11,13,9]))
-    out = bytes(s).hex().upper()
-    if d: rows.insert(1, ['Texte déchiffré (ASCII)', bytes(s).decode('ascii', 'replace')])
-    return out, rows
+    return (printable(bytes(s)) if d else bytes(s).hex().upper()), rows
 
 # ---------- MD6 ----------
 M64 = 2**64 - 1
