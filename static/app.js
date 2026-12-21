@@ -19,21 +19,45 @@ const esc=c=>String(c).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const table=r=>'<table>'+r.map(x=>'<tr>'+x.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>';
 const card=(t,b)=>`<section><h2>${t}</h2>${b}</section>`;
 const active=id=>document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id==id));
-const M=(g,id,name,icon,desc,fields,f,steps,text,two)=>[g,id,name,icon,desc,fields,0,f,steps,'Inverse',['Appliquer l’opération inverse.'],two?'two':'calc',text];
+const M=(g,id,name,icon,desc,fields,f,steps,text,two,join)=>[g,id,name,icon,desc,fields,0,f,steps,'Inverse',['Appliquer l’opération inverse.'],two?'two':'calc',text,join];
 A.push(
- M('Arithmétique','pgcd','Division et PGCD','divide','Plus grand commun diviseur et divisions successives. Entrez a b.',[],'pgcd(a, b) = pgcd(b, a mod b)',['Décomposition en facteurs premiers.','Divisions successives.','Soustractions successives.'],'252 198'),
- M('Arithmétique','modu','Calcul modulaire','percent','Addition, multiplication et puissance modulo n. Entrez a b n.',[],'aᵇ mod n',['Addition et multiplication modulo n.','Exponentiation par carrés successifs.'],'3 13 17'),
- M('Arithmétique','inv','Inverse modulaire','undo-2','Euclide étendu pour trouver a⁻¹ modulo n. Entrez a n.',[],'a·u + n·v = 1',['Euclide étendu ; u mod n est l’inverse.'],'17 43'),
- M('Arithmétique','mat','Inverse de matrice','grid-3x3','Inverse d’une matrice 2 × 2, utilisée par Hill. Entrez a b c d.',[],'K⁻¹ = det⁻¹ · t(com K) mod 26',['Déterminant, son inverse, puis la matrice.'],'3 3 2 5'),
+ M('Arithmétique','pgcd','Division et PGCD','divide','Plus grand commun diviseur et divisions successives. Entrez a b.',[['a','a','252'],['b','b','198']],'pgcd(a, b) = pgcd(b, a mod b)',['Décomposition en facteurs premiers.','Divisions successives.','Soustractions successives.'],'252 198',false,['a','b']),
+ M('Arithmétique','modu','Calcul modulaire','percent','Addition, multiplication et puissance modulo n. Entrez a b n.',[['a','a','3'],['b','b','13'],['n','n','17']],'aᵇ mod n',['Addition et multiplication modulo n.','Exponentiation par carrés successifs.'],'3 13 17',false,['a','b','n']),
+ M('Arithmétique','inv','Inverse modulaire','undo-2','Euclide étendu pour trouver a⁻¹ modulo n. Entrez a n.',[['a','a','17'],['n','n','43']],'a·u + n·v = 1',['Euclide étendu ; u mod n est l’inverse.'],'17 43',false,['a','n']),
+ M('Arithmétique','mat','Inverse de matrice','grid-3x3','Inverse d’une matrice 2 × 2, utilisée par Hill. Entrez a b c d.',[['a','K₁₁','3'],['b','K₁₂','3'],['c','K₂₁','2'],['d','K₂₂','5']],'K⁻¹ = det⁻¹ · t(com K) mod 26',['Déterminant, son inverse, puis la matrice.'],'3 3 2 5',false,['a','b','c','d']),
  M('Classique','freq','Analyse fréquentielle','bar-chart-3','Cryptanalyse de César : la lettre la plus fréquente est supposée être E (fiable surtout sur un texte long).',[],'k = (lettre fréquente − E) mod 26',['Compter les lettres.','Déduire la clé et déchiffrer.'],'SEGELAZEW AOP QJ LNKFAP Z AJYUYHKLAZEA'),
  M('Symétrique','bits','XOR, décalages, rotations','binary','Texte : mot binaire x.',[['y','Mot y','10111110'],['r','r','3']],'A = B ⊕ C ⇒ B = A ⊕ C',['Le décalage perd des bits, la rotation est réversible.'],'10010110'),
  M('Symétrique','feistel','Schéma de Feistel','repeat','Texte : L R (8 bits chacun). Ici f(R, k) = R ⊕ k, choisie pour l’exemple.',[['cles','Sous-clés','10110010 01011100']],'Lᵢ = Rᵢ₋₁ ; Rᵢ = Lᵢ₋₁ ⊕ f(Rᵢ₋₁, kᵢ)',['Un tour par sous-clé.'],'10011110 10001111',true),
  M('Symétrique','ecb','Mode ECB (AES)','blocks','Chaque bloc est chiffré indépendamment, à comparer avec CBC (module AES).',[['cle','Clé (16 caractères)','MasterSIE-2026!!']],'Cᵢ = E_K(Mᵢ)',['Découper en blocs de 128 bits et chiffrer chacun.'],'MASTERSIE MASTERSIE MASTERSIE MASTERSIE',true),
- M('Images','maps','Cartes chaotiques','activity','Texte : x₀ et paramètre. Pour la tente r ∈ ]0, 2], PWLCM p ∈ ]0, 0.5[, Hénon a = 1.4.',[['mu','μ1 μ2 μ3 μ4 (2D seulement)','3 0.17 3 0.14'],['carte','Carte (logistique, tente, pwlcm, chebyshev, sinus, henon, logistique2d ; pour 2D le texte est x₀ y₀)','logistique']],'xₙ₊₁ = F(xₙ)',['Génère les 15 premières valeurs.'],'0.79878796 3.756'));
+ M('Images','maps','Cartes chaotiques','activity','Suites pseudo-aléatoires qui fournissent la clé du chiffrement d’images (vecteur V du chapitre 5). Domaines du paramètre : logistique ]0, 4], tente ]0, 2], PWLCM ]0, 0.5], sinus ]0, 1], Chebyshev entier de 2 à 8, Hénon a = 1.4 ; en 2D, le paramètre est y₀.',[['x','Condition initiale x₀','0.79878796'],['p','Paramètre','3.756'],['mu','μ₁ μ₂ μ₃ μ₄ (2D seulement)','3 0.17 3 0.14'],['carte','Carte','logistique',['logistique','tente','pwlcm','chebyshev','sinus','henon','logistique2d']]],'xₙ₊₁ = F(xₙ)',['Génère les 15 premières valeurs de la suite.'],'',false,['x','p']));
 A.push(
  M('Symétrique','desx','DES pas à pas','list-ordered','Un bloc : 8 caractères ou 16 chiffres hexadécimaux. Sous-clés et 16 tours affichés.',[['cle','Clé','133457799BBCDFF1']],'Rᵢ = Lᵢ₋₁ ⊕ P(S(E(Rᵢ₋₁) ⊕ Kᵢ))',['PC-1, rotations, PC-2.','IP, 16 tours, IP⁻¹. Déchiffrement : clés inversées.'],'CRYPTAGE',true),
  M('Symétrique','aesx','AES pas à pas','list-tree','Un bloc : 16 caractères ou 32 chiffres hexadécimaux. Expansion de clé et états affichés.',[['cle','Clé','2b7e151628aed2a6abf7158809cf4f3c']],'SubBytes → ShiftRows → MixColumns → AddRoundKey',['Expansion : RotWord, SubWord, Rcon.','Le dernier tour n’a pas de MixColumns.'],'3243f6a8885a308d313198a2e0370734',true));
 A.find(a=>a[1]=='hash')[2]='MD5, MD6 et SHA';
+const TEX={
+ trans:[String.raw`C_j = M_{\pi(j)},\qquad j=1,\dots,m`,String.raw`M_{\pi(j)} = C_j`],
+ cesar:[String.raw`C \equiv P + k \pmod{26}`,String.raw`P \equiv C - k \pmod{26}`],
+ affine:[String.raw`C \equiv aP + b \pmod{26},\quad \gcd(a,26)=1`,String.raw`P \equiv a^{-1}(C-b) \pmod{26}`],
+ vig:[String.raw`C_i \equiv P_i + K_{i \bmod m} \pmod{26}`,String.raw`P_i \equiv C_i - K_{i \bmod m} \pmod{26}`],
+ hill:[String.raw`C \equiv K\,P \pmod{26}`,String.raw`P \equiv K^{-1}C \pmod{26},\quad K^{-1}\equiv \det(K)^{-1}\,\mathrm{adj}(K)`],
+ des:[String.raw`L_i=R_{i-1},\quad R_i=L_{i-1}\oplus P\big(S(E(R_{i-1})\oplus K_i)\big)`,String.raw`R_{i-1}=L_i,\quad L_{i-1}=R_i\oplus P\big(S(E(L_i)\oplus K_i)\big)`],
+ aes:[String.raw`\text{État}_r=\mathrm{AddRoundKey}\big(\mathrm{MixColumns}(\mathrm{ShiftRows}(\mathrm{SubBytes}(\text{État}_{r-1}))),K_r\big)`,String.raw`\text{État}_{r-1}=\mathrm{InvSubBytes}\big(\mathrm{InvShiftRows}(\mathrm{InvMixColumns}(\text{État}_r\oplus K_r))\big)`],
+ rsa:[String.raw`C \equiv M^{e} \pmod{n}`,String.raw`M \equiv C^{d} \pmod{n},\quad ed\equiv 1 \pmod{\varphi(n)}`],
+ img:[String.raw`Y_i = ST\big[V_i,\;X_i\oplus V_i\oplus Y_{i-1}\big],\quad x_{n+1}=\mu x_n(1-x_n)`,String.raw`X_i = ST^{-1}[V_i,Y_i]\oplus V_i\oplus Y_{i-1}`],
+ hash:[String.raw`h = H(M)`,String.raw`H(M')\overset{?}{=}h`],
+ pgcd:[String.raw`\gcd(a,b)=\gcd(b,\;a \bmod b)`],
+ modu:[String.raw`a^{b} \bmod n`],
+ inv:[String.raw`a\,u + n\,v = 1 \;\Rightarrow\; a^{-1}\equiv u \pmod{n}`],
+ mat:[String.raw`K^{-1}\equiv \det(K)^{-1}\,\mathrm{adj}(K) \pmod{26}`],
+ freq:[String.raw`k \equiv x_{\max} - 4 \pmod{26}`],
+ bits:[String.raw`A = B\oplus C \;\Rightarrow\; B = A\oplus C`],
+ feistel:[String.raw`L_i=R_{i-1},\quad R_i=L_{i-1}\oplus f(R_{i-1},k_i)`,String.raw`R_{i-1}=L_i,\quad L_{i-1}=R_i\oplus f(L_i,k_i)`],
+ ecb:[String.raw`C_i = E_K(M_i)`,String.raw`M_i = D_K(C_i)`],
+ maps:[String.raw`x_{n+1}=F(x_n)`]};
+TEX.desx=TEX.des;TEX.aesx=TEX.aes;
+const REF={'Arithmétique':'Chapitre 2','Classique':'Chapitre 3','Symétrique':'Chapitre 4','Asymétrique':'Chapitre 4','Images':'Chapitre 5','Hachage':'Chapitre 6'};
+const att=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function mathify(){document.querySelectorAll('[data-tex]').forEach(e=>{if(window.katex&&e.dataset.tex)try{katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false})}catch(x){}})}
 const ORDER=['Arithmétique','Classique','Symétrique','Asymétrique','Images','Hachage'];
 A.sort((x,y)=>ORDER.indexOf(x[0])-ORDER.indexOf(y[0]));
 function intro(){
@@ -54,12 +78,13 @@ function home(){
 async function api(url,opt){$('msg').textContent='';const r=await fetch(url,opt),j=await r.json();if(!r.ok){$('msg').textContent=j.error;return}return j}
 function show(a){
  const [,id,name,,desc,fields,,fe,se,fd,sd]=a,img=id=='img',hash=id=='hash'||a[11]=='calc',tool=!!a[11];active(id);
- const ex=(f,s)=>`<p class="f">${f}</p><ol>${s.map(x=>'<li>'+x+'</li>').join('')}</ol>`;
- const inputs=fields.map(f=>`<label>${f[1]}<input id="k_${f[0]}" value="${f[2]}"></label>`).join('');
- $('main').innerHTML=`<h1>${name}</h1><p>${desc}</p><div class="two">${card(tool?'Principe':hash?'Hachage':'Chiffrement',ex(fe,se))}${(a[11]=='calc'?'':card(hash?'Intégrité':'Déchiffrement',ex(fd,sd)))}</div>`+
- card('Atelier',(img?'<label>Image (pour déchiffrer, utilisez le PNG téléchargé, jamais un JPG ou une capture d’écran)<input type="file" id="file" accept="image/*"></label>':'<label>Texte<textarea id="in" rows="4">'+(a[12]||'MASTERSIE')+'</textarea></label>')+inputs+
- `<button id="enc">${hash?'Calculer':'Chiffrer'}</button>${hash?'':'<button id="dec">Déchiffrer</button>'}<button id="use" class="alt">Reprendre le résultat en entrée</button>${img?'<button id="dl" class="alt">Télécharger PNG</button>':''}<p id="msg" class="err"></p>`+
+ const ex=(f,s,tx)=>`<p class="f" data-tex="${att(tx||'')}">${f}</p><ol>${s.map(x=>'<li>'+x+'</li>').join('')}</ol>`;
+ const inputs=fields.map(f=>f[3]?`<label>${f[1]}<select id="k_${f[0]}">${f[3].map(o=>`<option${o==f[2]?' selected':''}>${o}</option>`).join('')}</select></label>`:`<label>${f[1]}<input id="k_${f[0]}" value="${f[2]}"></label>`).join('');
+ $('main').innerHTML=`<h1>${name}</h1><p>${desc}</p><p class="ref">Référence : cours de cryptographie et sécurité informatique, ${REF[a[0]]}.</p><div class="two">${card(tool?'Principe':hash?'Hachage':'Chiffrement',ex(fe,se,(TEX[id]||[])[0]))}${(a[11]=='calc'?'':card(hash?'Intégrité':'Déchiffrement',ex(fd,sd,(TEX[id]||[])[1])))}</div>`+
+ card('Atelier',(img?'<label>Image (pour déchiffrer, utilisez le PNG téléchargé, jamais un JPG ou une capture d’écran)<input type="file" id="file" accept="image/*"></label>':(a[13]?'':'<label>Texte<textarea id="in" rows="4">'+(a[12]||'MASTERSIE')+'</textarea></label>'))+inputs+
+ `<button id="enc">${hash?'Calculer':'Chiffrer'}</button>${hash?'':'<button id="dec">Déchiffrer</button>'}<button id="use" class="alt">Reprendre le résultat en entrée</button>${img?'<button id="dl" class="alt">Télécharger PNG</button>':''}<p id="msg" class="err"></p><p id="tm" class="ref"></p>`+
  (img?'<div class="two">'+['Entrée','Résultat'].map((t,i)=>`<div><h2>${t}</h2><img class="pic" id="p${i}" alt=""><p id="s${i}"></p><canvas id="h${i}" width="256" height="100"></canvas></div>`).join('')+'</div>':'<label>Résultat<textarea id="out" rows="4" readonly></textarea></label><div class="wrap" id="trace"></div>'));
+ mathify();
  if(NOTES[id])$('main').insertAdjacentHTML('beforeend',NOTES[id]());
  if(id=='desx'||id=='aesx')sboxes(id);
  img?imageLab():textLab(a);
@@ -77,11 +102,11 @@ async function sboxes(id){const j=await(await fetch('/api/tables')).json();
  $('main').insertAdjacentHTML('beforeend',id=='desx'?j.des.map((b,i)=>T('S-box S'+(i+1),b)).join(''):T('S-Box AES (ligne et colonne : chiffres hexadécimaux)',j.aes))}
 function textLab(a){
  let last=null;
- const run=async decrypt=>{$('out').value='';$('trace').innerHTML='';const keys=Object.fromEntries(a[5].map(f=>[f[0],$('k_'+f[0]).value]));
-  const j=await api('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({algo:a[1],text:decrypt&&last&&last.inp==$('in').value?last.out:$('in').value,keys,decrypt})});
-  if(j){if(!decrypt)last={inp:$('in').value,out:j.out};$('out').value=j.out;$('trace').innerHTML=table(j.rows)}};
+ const run=async decrypt=>{$('out').value='';$('trace').innerHTML='';$('tm').textContent='';const txt=a[13]?a[13].map(i=>$('k_'+i).value).join(' '):$('in').value;const keys=Object.fromEntries(a[5].map(f=>[f[0],$('k_'+f[0]).value]));
+  const j=await api('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({algo:a[1],text:decrypt&&last&&last.inp==txt?last.out:txt,keys,decrypt})});
+  if(j){$('tm').textContent='Temps de calcul : '+j.ms+' ms';if(!decrypt)last={inp:txt,out:j.out};$('out').value=j.out;$('trace').innerHTML=table(j.rows)}};
  $('enc').onclick=()=>run(false);if($('dec'))$('dec').onclick=()=>run(true);
- $('use').onclick=()=>{if($('out').value)$('in').value=$('out').value};
+ $('use').onclick=()=>{if($('in')&&$('out').value)$('in').value=$('out').value};
 }
 function histo(c,h){const g=c.getContext('2d'),m=Math.max(...h);g.clearRect(0,0,256,100);g.fillStyle='#1676a8';h.forEach((v,i)=>g.fillRect(i,100,1,-v/m*100))}
 function imageLab(){
@@ -90,7 +115,7 @@ function imageLab(){
  const run=async mode=>{if(!file){$('msg').textContent='Choisissez une image.';return}
   const f=new FormData();const src=mode=='dec'&&cipher?cipher:file;f.append('file',src);f.append('x',$('k_x').value);f.append('mu',$('k_mu').value);f.append('mode',mode);
   $('msg').textContent='Calcul en cours';const j=await api('/api/image',{method:'POST',body:f});if(!j)return;
-  result=j.image;$('p1').src=result;if(mode=='enc')cipher=new File([await(await fetch(result)).blob()],'chiffre.png');else $('p0').src=URL.createObjectURL(src);[j.avant,j.apres].forEach((s,i)=>{$('s'+i).textContent=`Entropie : ${s.entropie}. Corrélation horizontale : ${s.correlation}. Histogramme :`;$('s'+i).textContent+=` Verticale : ${s.vert}. Diagonale : ${s.diag}.`;histo($('h'+i),s.histo)});if(j.npcr!==undefined)$('s1').textContent+=` NPCR : ${j.npcr} %. UACI : ${j.uaci} % (premier pixel modifié).`};
+  result=j.image;$('p1').src=result;if(mode=='enc')cipher=new File([await(await fetch(result)).blob()],'chiffre.png');else $('p0').src=URL.createObjectURL(src);[j.avant,j.apres].forEach((s,i)=>{$('s'+i).textContent=`Entropie : ${s.entropie}. Corrélation horizontale : ${s.correlation}. Histogramme :`;$('s'+i).textContent+=` Verticale : ${s.vert}. Diagonale : ${s.diag}.`;histo($('h'+i),s.histo)});if(j.npcr!==undefined)$('s1').textContent+=` NPCR : ${j.npcr} %. UACI : ${j.uaci} % (premier pixel modifié).`;$('s1').textContent+=` Temps de calcul : ${j.ms} ms.`};
  $('enc').onclick=()=>run('enc');$('dec').onclick=()=>run('dec');
  $('use').onclick=async()=>{if(!result)return;file=new File([await(await fetch(result)).blob()],'resultat.png');$('p0').src=result;$('p1').removeAttribute('src')};
  $('dl').onclick=()=>{if(!result)return;const l=document.createElement('a');l.href=result;l.download='resultat.png';l.click()};

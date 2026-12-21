@@ -17,3 +17,10 @@ button.alt{background:var(--orange);border-color:var(--orange);color:var(--ink)}
 table{border-collapse:collapse;width:100%}td{border:1px solid var(--line);padding:4px 8px;overflow-wrap:anywhere}
 .wrap{max-height:320px;overflow:auto;margin-top:10px}img.pic,canvas{max-width:100%}canvas{width:100%;height:110px}.err{color:#b3261e}
 @media(max-width:800px){body{display:block}.two{grid-template-columns:1fr}header img{height:38px}}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#fff}
+h1,h2{font-family:Cambria,'Times New Roman',serif;color:#12384d}h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px}
+section{border-radius:3px;border-top:1px solid var(--line);box-shadow:none}
+.f{border:0;padding:6px 0;text-align:center;background:#f7f9fb;overflow-x:auto;font:inherit}
+.ref{color:#5a6a73;font-size:13px;font-style:italic;margin:4px 0}
+button{border-radius:3px}select{width:100%;padding:8px;border:1px solid var(--line);border-radius:3px;font:inherit}
+.grid svg{color:var(--blue)}
